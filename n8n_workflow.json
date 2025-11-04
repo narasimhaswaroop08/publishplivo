@@ -1,0 +1,177 @@
+{
+  "name": "services 2",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "backend_text_analysis_llm",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        60,
+        -60
+      ],
+      "id": "75c98ce2-88cd-4fdc-ad41-e24fb4be57ac",
+      "name": "Webhook",
+      "webhookId": "16ee987b-811e-455c-ad23-892008140590"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4b01ca03-69d2-496f-a250-ab708da510ea",
+              "name": "sentiment",
+              "value": "={{ $('sentiment_llm_call').item.json.candidates[0].content.parts[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "ca56e7ee-1886-4d53-bc59-2eab8a640b62",
+              "name": "summary",
+              "value": "={{ $json.candidates[0].content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        720,
+        -60
+      ],
+      "id": "36cf06fa-1c9b-4cba-a4a6-50490d77c9eb",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        940,
+        -60
+      ],
+      "id": "fcb85aad-0fad-4b85-b168-da86fd30eca5",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": "AIzaSyBO2rz2ErAh9V-Xwr6ZkhDLaJE4hOVPZJk"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Analyze the sentiment of the text below and classify it as Positive, Negative, or Neutral. Provide your classification followed by a brief one-sentence explanation.\\n\\nText: {{ $json.body.text_to_analyze }}\"\n        }\n      ]\n    }\n  ]\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        -60
+      ],
+      "id": "3f0b3bfe-9fe8-4d10-a41a-e44aa27b3d89",
+      "name": "sentiment_llm_call"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": "AIzaSyBO2rz2ErAh9V-Xwr6ZkhDLaJE4hOVPZJk"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"text\": \"Read the text below and provide a comprehensive summary that captures the main points, key ideas, and important details. Keep the summary between 2-3 sentences.\\n\\nText: {{ $('Webhook').item.json.body.text_to_analyze }}\"\n        }\n      ]\n    }\n  ]\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        -60
+      ],
+      "id": "2a95f467-a4c7-41ab-a9b7-6a7d3fc48a15",
+      "name": "summary_llm_call"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "sentiment_llm_call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "sentiment_llm_call": {
+      "main": [
+        [
+          {
+            "node": "summary_llm_call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "summary_llm_call": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b340497b-8d69-44a9-9d46-96962111e441",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b4f52ccb4a9f6af3508d8b833352ce95ffd8ce6473662c0d009e7594ace16234"
+  },
+  "id": "8Gx6NiiTTonh3pVR",
+  "tags": []
+}
